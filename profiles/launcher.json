@@ -1,0 +1,572 @@
+{
+ "schema": 1,
+ "game": "040012F028BC2000",
+ "settings": [
+  {
+   "env": "DM_FPS_TARGET",
+   "kind": "choice",
+   "section": "Game",
+   "label": "Frame rate",
+   "note": "",
+   "default": "60",
+   "level": "basic",
+   "options": [
+    [
+     "30",
+     "30 fps"
+    ],
+    [
+     "40",
+     "40 fps"
+    ],
+    [
+     "60",
+     "60 fps"
+    ]
+   ]
+  },
+  {
+   "env": "DM_FRAMEGEN",
+   "kind": "toggle",
+   "section": "Game",
+   "label": "Frame generation",
+   "note": "Shows 60 frames a second while the game draws 30 by synthesizing a frame between each two presents. Less work and heat than 60 fps, with more input delay than real 60; fast motion can smear.",
+   "default": "0",
+   "needs": "DM_FPS_TARGET=30",
+   "on": "1",
+   "off": "0"
+  },
+  {
+   "env": "DM_OPMODE",
+   "kind": "choice",
+   "section": "Game",
+   "label": "Console mode",
+   "note": "",
+   "default": "0",
+   "level": "basic",
+   "options": [
+    [
+     "1",
+     "Docked"
+    ],
+    [
+     "0",
+     "Handheld"
+    ]
+   ]
+  },
+  {
+   "env": "DM_PRESENT_UPSCALE",
+   "kind": "choice",
+   "section": "Game",
+   "label": "Upscaling",
+   "note": "Uses more GPU time and can increase heat.",
+   "default": "off",
+   "options": [
+    [
+     "off",
+     "Standard"
+    ],
+    [
+     "metalfx",
+     "MetalFX"
+    ]
+   ]
+  },
+  {
+   "env": "DM_UPSCALER",
+   "kind": "choice",
+   "section": "Game",
+   "label": "Game's upscaler",
+   "note": "",
+   "default": "metalfx",
+   "options": [
+    [
+     "game",
+     "Game's own"
+    ],
+    [
+     "metalfx",
+     "MetalFX"
+    ]
+   ]
+  },
+  {
+   "env": "DM_HDR",
+   "kind": "choice",
+   "section": "Game",
+   "label": "HDR",
+   "note": "Brighter picture on an HDR (EDR) screen. A brighter screen uses more power.",
+   "default": "0",
+   "options": [
+    [
+     "0",
+     "Off"
+    ],
+    [
+     "1",
+     "BT.2446"
+    ],
+    [
+     "2",
+     "Game's HDR"
+    ]
+   ]
+  },
+  {
+   "env": "DM_NVN_ANISO",
+   "kind": "choice",
+   "section": "Game",
+   "label": "Texture filtering",
+   "note": "Sharper ground and walls seen at an angle. 16x costs little on a Mac.",
+   "default": "16",
+   "options": [
+    [
+     "0",
+     "Game default"
+    ],
+    [
+     "2",
+     "2x"
+    ],
+    [
+     "4",
+     "4x"
+    ],
+    [
+     "8",
+     "8x"
+    ],
+    [
+     "16",
+     "16x"
+    ]
+   ]
+  },
+  {
+   "env": "DM_LANG",
+   "kind": "choice",
+   "section": "Game",
+   "label": "Game language",
+   "note": "This game's files do not list its languages, so some of these may not be in the game. It may then show another one.",
+   "default": "en-US",
+   "level": "basic",
+   "options": [
+    [
+     "en-US",
+     "American English"
+    ],
+    [
+     "en-GB",
+     "British English"
+    ],
+    [
+     "ja",
+     "Japanese"
+    ],
+    [
+     "fr",
+     "French"
+    ],
+    [
+     "de",
+     "German"
+    ],
+    [
+     "es-419",
+     "Latin American Spanish"
+    ],
+    [
+     "es",
+     "Spanish"
+    ],
+    [
+     "it",
+     "Italian"
+    ],
+    [
+     "nl",
+     "Dutch"
+    ],
+    [
+     "fr-CA",
+     "Canadian French"
+    ],
+    [
+     "pt",
+     "Portuguese"
+    ],
+    [
+     "ru",
+     "Russian"
+    ],
+    [
+     "ko",
+     "Korean"
+    ],
+    [
+     "zh-Hant",
+     "Traditional Chinese"
+    ],
+    [
+     "zh-Hans",
+     "Simplified Chinese"
+    ],
+    [
+     "pt-BR",
+     "Brazilian Portuguese"
+    ],
+    [
+     "pl",
+     "Polish"
+    ],
+    [
+     "th",
+     "Thai"
+    ]
+   ]
+  },
+  {
+   "env": "DM_FULLSCREEN",
+   "kind": "choice",
+   "section": "Game",
+   "label": "Display mode",
+   "note": "",
+   "default": "1",
+   "level": "basic",
+   "options": [
+    [
+     "0",
+     "Window"
+    ],
+    [
+     "1",
+     "Fullscreen"
+    ]
+   ]
+  },
+  {
+   "env": "DM_PAUSE_ON_FOCUS_LOSS",
+   "kind": "toggle",
+   "section": "Game",
+   "label": "Pause when the game window loses focus",
+   "note": "Suspends the game, graphics, and audio until its window is active again.",
+   "default": "0",
+   "on": "1",
+   "off": "0"
+  },
+  {
+   "env": "DM_RUMBLE",
+   "kind": "toggle",
+   "section": "Controls",
+   "label": "Game rumble",
+   "note": "",
+   "default": "1",
+   "level": "basic",
+   "on": "1",
+   "off": "0"
+  },
+  {
+   "env": "DM_RUMBLE_GAIN",
+   "kind": "range",
+   "section": "Controls",
+   "label": "Rumble strength",
+   "note": "",
+   "default": "1.0",
+   "needs": "DM_RUMBLE=1",
+   "min": 0.0,
+   "max": 16.0,
+   "step": 0.5
+  },
+  {
+   "env": "DM_RUMBLE_MIN",
+   "kind": "range",
+   "section": "Controls",
+   "label": "Rumble cutoff",
+   "note": "",
+   "default": "0",
+   "min": 0.0,
+   "max": 0.9,
+   "step": 0.05
+  },
+  {
+   "env": "DM_PAD_PRESS_TO_JOIN",
+   "kind": "toggle",
+   "section": "Controls",
+   "label": "Press a button to join",
+   "note": "",
+   "default": "0",
+   "on": "1",
+   "off": "0"
+  },
+  {
+   "env": "DM_PAD_LETTERS",
+   "kind": "toggle",
+   "section": "Controls",
+   "label": "Buttons by letter",
+   "note": "",
+   "default": "0",
+   "on": "1",
+   "off": "0"
+  },
+  {
+   "env": "DM_KBD_PLAYER",
+   "kind": "choice",
+   "section": "Controls",
+   "label": "Keyboard mode",
+   "note": "Shared: All keyboards and the first controller play as one player. Separate: All keyboards share one separate player, joining on their first mapped key press. Per keyboard: Each physical keyboard joins as its own player on its first mapped key press. Combine with Press a button to join to choose player order across keyboards and controllers. Per keyboard requires macOS Input Monitoring (applied after restarting the app; uses Separate until granted).",
+   "default": "default",
+   "options": [
+    [
+     "default",
+     "Shared"
+    ],
+    [
+     "separate",
+     "Separate"
+    ],
+    [
+     "each",
+     "Per keyboard"
+    ]
+   ]
+  },
+  {
+   "env": "DM_PAD_BACKGROUND",
+   "kind": "toggle",
+   "section": "Controls",
+   "label": "Controllers in the background",
+   "note": "Controllers keep playing the game while another window is in front. The keyboard and the mouse still stop.",
+   "default": "0",
+   "on": "1",
+   "off": "0"
+  },
+  {
+   "env": "DM_STICK_DEADZONE_L",
+   "kind": "choice",
+   "section": "Controls",
+   "label": "Left stick dead zone",
+   "note": "",
+   "default": "default",
+   "options": [
+    [
+     "default",
+     "Default"
+    ],
+    [
+     "0",
+     "Off"
+    ],
+    [
+     "5",
+     "5%"
+    ],
+    [
+     "10",
+     "10%"
+    ],
+    [
+     "15",
+     "15%"
+    ],
+    [
+     "20",
+     "20%"
+    ],
+    [
+     "25",
+     "25%"
+    ],
+    [
+     "30",
+     "30%"
+    ],
+    [
+     "40",
+     "40%"
+    ],
+    [
+     "50",
+     "50%"
+    ]
+   ]
+  },
+  {
+   "env": "DM_STICK_DEADZONE_R",
+   "kind": "choice",
+   "section": "Controls",
+   "label": "Right stick dead zone",
+   "note": "",
+   "default": "default",
+   "options": [
+    [
+     "default",
+     "Default"
+    ],
+    [
+     "0",
+     "Off"
+    ],
+    [
+     "5",
+     "5%"
+    ],
+    [
+     "10",
+     "10%"
+    ],
+    [
+     "15",
+     "15%"
+    ],
+    [
+     "20",
+     "20%"
+    ],
+    [
+     "25",
+     "25%"
+    ],
+    [
+     "30",
+     "30%"
+    ],
+    [
+     "40",
+     "40%"
+    ],
+    [
+     "50",
+     "50%"
+    ]
+   ]
+  },
+  {
+   "env": "DM_SW2",
+   "kind": "toggle",
+   "section": "Controls",
+   "label": "Switch 2 controllers",
+   "note": "Plays Joy-Con 2 and Pro Controller 2 over Bluetooth: hold Sync on one during the game to pair it (on iPhone and iPad, after each start). The system asks once for Bluetooth access.",
+   "default": "0",
+   "on": "1",
+   "off": "0"
+  },
+  {
+   "env": "DM_NETWORK",
+   "kind": "toggle",
+   "section": "Controls",
+   "label": "LAN play",
+   "note": "Finds other players on the same Wi-Fi. For Ethernet, enter peer addresses. The system asks for local network access when this is turned on. If a player does not appear, add their address.",
+   "default": "off",
+   "level": "basic",
+   "on": "lan",
+   "off": "off"
+  },
+  {
+   "env": "DM_PRESENT_SNAP",
+   "kind": "toggle",
+   "section": "Performance",
+   "label": "Frame buffering",
+   "note": "Up to one frame more display latency.",
+   "default": "1",
+   "on": "1",
+   "off": "0"
+  },
+  {
+   "env": "DM_PSO_MTL4",
+   "kind": "toggle",
+   "section": "Performance",
+   "label": "Metal 4 pipelines",
+   "note": "Keeps a pipeline archive; uses more memory.",
+   "default": "0",
+   "on": "1",
+   "off": "0"
+  },
+  {
+   "env": "DM_PSO_PREBUILD",
+   "kind": "toggle",
+   "section": "Performance",
+   "label": "Pipeline prebuild",
+   "note": "The first start waits a few minutes for it, once.",
+   "default": "1",
+   "needs": "DM_PSO_MTL4=1",
+   "on": "1",
+   "off": "0"
+  },
+  {
+   "env": "DM_PSO_WARM_MAX",
+   "kind": "choice",
+   "section": "Performance",
+   "label": "Startup shader limit",
+   "note": "Caps how many shaders prepare before the first frame (your device's list warms first and memory limits still stop prewarm early even with No limit). Lower values save startup time and memory, with more shader compilation during play.",
+   "default": "0",
+   "options": [
+    [
+     "0",
+     "No limit"
+    ],
+    [
+     "3000",
+     "3000"
+    ],
+    [
+     "6000",
+     "6000"
+    ],
+    [
+     "12000",
+     "12000"
+    ],
+    [
+     "20000",
+     "20000"
+    ],
+    [
+     "30000",
+     "30000"
+    ]
+   ]
+  },
+  {
+   "env": "DM_NVN_ENC_THREAD",
+   "kind": "toggle",
+   "section": "Performance",
+   "label": "Encode thread",
+   "note": "",
+   "default": "1",
+   "on": "1",
+   "off": "0"
+  },
+  {
+   "env": "DM_FPS_HOLD",
+   "kind": "toggle",
+   "section": "Performance",
+   "label": "Hold frames when late",
+   "note": "",
+   "default": "on",
+   "on": "on",
+   "off": "off"
+  },
+  {
+   "env": "DM_METAL_HUD",
+   "kind": "toggle",
+   "section": "Performance",
+   "label": "Performance HUD",
+   "note": "",
+   "default": "0",
+   "on": "1",
+   "off": "0"
+  },
+  {
+   "env": "DM_METAL_HUD_ADV",
+   "kind": "toggle",
+   "section": "Performance",
+   "label": "Advanced Performance HUD",
+   "note": "Off: native macOS HUD (with Game Mode status). On: full Metal developer telemetry.",
+   "default": "0",
+   "needs": "DM_METAL_HUD=1",
+   "on": "1",
+   "off": "0"
+  }
+ ]
+}
