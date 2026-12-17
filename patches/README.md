@@ -23,5 +23,3 @@ This directory contains the clean, opt-in C / Objective-C runtime tunables extra
 ```bash
 git apply patches/0001-nvn-perf-and-40fps-tunables.patch
 ```
-
-- `0002-metalfx-cut-detect.patch`: Opt-in MetalFX temporal camera-cut detector (`DM_NVN_DLSS_CUT_DETECT=1`) to prevent ghosting across scene cuts.
