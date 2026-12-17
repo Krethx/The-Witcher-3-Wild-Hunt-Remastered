@@ -69,3 +69,6 @@ Bringing REDengine 3 from Nintendo Switch 2's NVN2 graphics stack to Apple Silic
 3. Build `dmhost` and package your own legal game dump (`040012F028BC2000`) using `nxnative`'s workflow.
 4. Copy `profiles/env.txt` (M4 Pro 60 FPS) or `profiles/env.default.txt` (Universal Apple Silicon default) to `~/Library/Application Support/nxnative/040012F028BC2000/env.txt`.
 5. Register both `.app` and `Contents/Helpers/dmhost.app` with `lsregister -f` (both user and `sudo`) for native macOS Game Mode.
+
+### MetalFX Cut Detection (v1.1.0)
+- Enabled `DM_NVN_DLSS_CUT_DETECT=1` across Universal and M4 Pro profiles to reset MetalFX temporal history on camera cuts and eliminate ghosting.
