@@ -60,6 +60,12 @@ Bringing REDengine 3 from Nintendo Switch 2's NVN2 graphics stack to Apple Silic
 * **Sparse Virtual Pool GPU Stalls (Locked 60 FPS Breakthrough):** During open-world and village traversal, REDengine 3's texture streaming repeatedly overwrote sparse virtual pool pages without unmapping them. Because those pages remained flagged as live, `vpool_overwrites()` in `hle_nvn.c` forced thousands of synchronous `mtl_finish()` (`QueueFinish`) GPU drains (2.5–7.3 ms each), stalling the pipeline even though textures were already copied into dedicated `MTLTexture` objects. Adding `DM_NVN_SPARSE_NOWAIT=1` to skip these redundant GPU drains eliminated the mid-frame stalls and unlocked locked 60 FPS performance.
 * **macOS Game Mode GPU Throttling:** Turning on macOS Game Mode initially caused CLPC to throttle the GPU down to 338 MHz because `gamepolicyd` tracked only the idle background launcher rather than the active renderer. Wrapping `dmhost` in a nested `Contents/Helpers/dmhost.app` bundle with proper LaunchServices registration and `DM_GPU_KEEP=sustain` unlocked full native Game Mode clocks and steady 60 FPS pacing.
 
+## Development Footage
+
+Work-in-progress test captures (`DevBeta` series) recorded throughout the bring-up, rendering fixes, and 60 FPS optimization process are archived in a YouTube playlist:
+
+- **[The Witcher 3: Wild Hunt — Remastered (macOS Native Port) – Development Playlist](https://www.youtube.com/playlist?list=PLHpJW9stIjTw)**
+
 ## How to Build From Source
 
 > **Upstream Compatibility Note:** The `nxnative-overlay/` files are based on the **December 7, 2026** `nxnative` source tree. Because the overlay replaces full source files (`hle_nvn.c`, `nvn_mtl.m`, `nvn_owner.h`, `launcher.c`, `pack_app.py`), newer upstream `nxnative` revisions may require manually merging these changes if internal headers or APIs have changed. For a guaranteed zero-dependency build unaffected by upstream changes, use the pre-built offline GUI Installer `.dmg` under **GitHub Releases**.
