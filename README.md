@@ -26,7 +26,11 @@ Native macOS (Apple Silicon) port overlay, NVN/Metal fixes, and runtime configur
 
 For users who prefer not to assemble the overlay manually from source, a standalone macOS GUI installer is distributed separately as a `.dmg` under **GitHub Releases**.
 
-![The Witcher 3: Wild Hunt — Nintendo Switch 2 Edition Offline GUI Installer](assets/Installer.png)
+![The Witcher 3 - Nintendo Switch 2 Edition Offline GUI Installer](assets/1.png)
+
+![The Witcher 3 - Installer NUP Cleanup Prompt](assets/2.png)
+
+![The Witcher 3 - Installer NUP Cleanup Prompt](assets/2.png)
 
 ### Key Features
 * **100% Self-Contained & Offline:** Bundles its own `arm64` runtime (`Python 3.14.11`, `capstone 5.0.7`, and `zstd`) with zero external dependencies — **no Homebrew, no internet connection, and no administrator password required**.
@@ -41,8 +45,6 @@ The installer bundles its own Python, `capstone`, and `zstd` runtimes, so only A
   `xcodebuild -downloadComponent MetalToolchain`
 * **Switch Active Developer Directory (If CLT Was Installed Previously):** If **Check Requirements** still reports the Metal Toolchain as missing after installing Xcode, switch `xcode-select` to the full Xcode app:
   `sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer`
-
-> **Input Format Note:** The GUI Installer does **not** support packed `.nup` container files directly. You must provide an **extracted game folder** containing the unpacked files (`exefs/` and `romfs/`, e.g., `base/` and optional `dlc/`). If your game dump is in `.nup` format, extract it to a folder first before selecting it as the **Game Folder**.
 
 ### Quick Usage
 1. Download the latest `.dmg` from **GitHub Releases** and launch the Installer app.
