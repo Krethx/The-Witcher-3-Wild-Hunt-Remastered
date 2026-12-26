@@ -6,6 +6,13 @@ Native macOS (Apple Silicon) port overlay, NVN/Metal fixes, and runtime configur
 
 > **Disclaimer:** This repository contains **zero game assets**, ROM dumps, RomFS/ExeFS files, compiled game shaders, or copyrighted materials. You must supply your own legally obtained copy of *The Witcher 3: Wild Hunt — Nintendo Switch 2 Edition* (`040012F028BC2000`) and an upstream `nxnative` source tree to build the application. Pre-built installer DMG releases are distributed separately under **GitHub Releases**.
 
+
+### Latest Release Highlights (`v1.3.0`)
+- **New High-Resolution App Icon:** Updated both the offline Installer app and generated macOS game bundle with a new `AppIcon.icns`.
+- **Shader Translation Fix (`discard_late`):** Integrated the latest upstream `dmsh_rewrite` and `dmsh_build` fixes.
+- **3× Larger PSO Prewarm Manifest:** Updated `pso_manifest.tsv.gz` (~118 KB, 3,081 prewarm rows / 1,590 unique pipelines) to reduce in-game stutter.
+- **Smarter Quick Updates:** Added `.w3_build_stamp` tracking to skip redundant work when already up to date, plus automatic `pso_manifest.tsv.gz` sync.
+
 ## Repository Structure
 
     The-Witcher-3-Wild-Hunt-Remastered/
