@@ -553,8 +553,10 @@ def pack(a):
     if need:
         free = vol_space.free_bytes(res)
         if need + (1 << 30) > free: raise SystemExit(f'the app needs {need / 2**30:.1f} GB on the volume of {out.parent} (no APFS clones from the build there) and {free / 2**30:.1f} GB are free')
-    icon = bool(a.icon)
-    if icon: step('icon'); make_icns(a.icon, res / 'AppIcon.icns')   # convert before compiling the launcher or copying multi-GB game files so an unreadable icon fails at once
+    custom_icns = HERE.parent / 'games' / a.title_id.upper() / 'AppIcon.icns'
+    icon = custom_icns.is_file() or bool(a.icon)
+    if custom_icns.is_file(): step('icon (custom AppIcon.icns)'); shutil.copy(custom_icns, res / 'AppIcon.icns')
+    elif icon: step('icon'); make_icns(a.icon, res / 'AppIcon.icns')   # convert before compiling the launcher or copying multi-GB game files so an unreadable icon fails at once
     step(f'launcher and host ({"clones" if clone["romfs"] else "copies"} of the game files)')
     build_launcher(mac / EXE, minos, clang, swiftc, sdk)
     shutil.copy(a.host, mac / 'dmhost')   # data and mode, not the build's extended attributes (copy2 would carry them into the app)
