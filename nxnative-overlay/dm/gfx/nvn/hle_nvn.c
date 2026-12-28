@@ -4913,16 +4913,31 @@ NVN_NOPROTO(nvnDlssNetworkBuilderGetStorageSize, size_t, const dlss_builder_t *b
 // (0: 2x, 1: 3x, 2: 1x)
 NVN_NOPROTO(nvnDlssNetworkBuilderGetOptimalSettings, NVNboolean, const dlss_builder_t *b, int *ow, int *oh, int *minw, int *minh, int *maxw, int *maxh, float *sharp) {
     int f = dlss_factor(b->method);
-    if (ow) *ow = dlss_ceil_div(b->w, f);
-    if (oh) *oh = dlss_ceil_div(b->h, f);
-    if (minw) *minw = dlss_ceil_div(b->w, 3);
-    if (minh) *minh = dlss_ceil_div(b->h, 3);
+    static int dlss_pct = -1;
+    if (dlss_pct < 0) { const char *e = getenv("DM_DLSS_OPT_PCT"); dlss_pct = (e && atoi(e) >= 34 && atoi(e) <= 100) ? atoi(e) : 0; if (dlss_pct) LOG("[nvn] DM_DLSS_OPT_PCT=%d: overriding DLSS optimal input to %d%%", dlss_pct, dlss_pct); }
+    if (dlss_pct) {
+        if (ow) *ow = (b->w * dlss_pct + 99) / 100;
+        if (oh) *oh = (b->h * dlss_pct + 99) / 100;
+    } else {
+        if (ow) *ow = dlss_ceil_div(b->w, f);
+        if (oh) *oh = dlss_ceil_div(b->h, f);
+    }
+    const char *fmin = getenv("DM_DLSS_FORCE_MIN");
+    if (dlss_pct && fmin && atoi(fmin) > 0) {
+        if (minw) *minw = (b->w * dlss_pct + 99) / 100;
+        if (minh) *minh = (b->h * dlss_pct + 99) / 100;
+    } else {
+        if (minw) *minw = dlss_ceil_div(b->w, 3);
+        if (minh) *minh = dlss_ceil_div(b->h, 3);
+    }
     if (maxw) *maxw = b->w;
     if (maxh) *maxh = b->h;
     if (sharp) *sharp = 0;
     return 1;
 }
 NVN_NOPROTO(nvnDlssNetworkInitialize, NVNboolean, dlss_net_t *n, const dlss_builder_t *b) {
+    const char *dis = getenv("DM_DLSS_DISABLE");
+    if (dis && atoi(dis) > 0) { LOG("[nvn] DM_DLSS_DISABLE=1: refusing DLSS network %dx%d to test game fallback", b->w, b->h); return 0; }
     n->b = *b; n->serial = nvn_new_serial();   // a serial of its own: a network made again in the same memory is another network to the replay, with a scaler and a history of its own
     LOG("[nvn] DLSS network %dx%d, method %d (input 1/%d), preset %d, flags %#x: MetalFX's temporal scaler stands in", b->w, b->h, b->method, dlss_factor(b->method), b->preset, b->flags);
     return 1;

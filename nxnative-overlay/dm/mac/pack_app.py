@@ -108,7 +108,7 @@ def swift_sources():   # the settings window, with shared settings and services
 
 def build_launcher(out, minos, clang, swiftc, sdk):   # launcher.c's main, the host's cloud-save / session-event code and LAN discovery, linked by swiftc with the settings window (no Swift main: -parse-as-library)
     units = [src for src in launcher_sources() if src.suffix in ('.c', '.m')]
-    with tempfile.TemporaryDirectory(dir=out.parents[3]) as t:
+    with tempfile.TemporaryDirectory(dir=out.parents[3], prefix='.nxnative-') as t:
         objs = [Path(t) / f'{src.stem}.o' for src in units]
         for obj, src in zip(objs, units):
             extra = ['-fobjc-arc'] if src.suffix == '.m' else []
@@ -369,6 +369,10 @@ def selected_inputs(a):
     return mods, msls, pso, tables, pairs, fonts, files
 
 
+def staging_path(out, suffix='.partial'):
+    return out.with_name(f'.nxnative-{out.name}{suffix}')
+
+
 def replace_app(tmp, out):
     if out.exists():
         # RENAME_SWAP exchanges complete directories atomically; a failed swap leaves the old app at out.
@@ -387,7 +391,7 @@ def swap_by_moves(tmp, out):
     """The state RENAME_SWAP leaves, made with plain renames in out's folder: the new app at out and the old one at tmp. The old app moves aside, the new one moves in, and the old one
     takes tmp's place. A step that fails undoes the ones before it, so out is the old app again (or still) and tmp the new one. Unlike the swap this is not atomic: a process killed between
     the first two renames leaves no app at out and the old one at <out>.old, a fixed name (as <out>.partial is) so that the next replacement clears what was left there."""
-    aside = out.with_name(out.name + '.old')
+    aside = staging_path(out, '.old')
     shutil.rmtree(aside, ignore_errors=True)
     out.rename(aside)
     try:
@@ -539,7 +543,7 @@ def pack(a):
         raise
     aside(); key_file.unlink(missing_ok=True)
     if previous is None: previous = left
-    tmp = out.with_name(out.name + '.partial')
+    tmp = staging_path(out)
     shutil.rmtree(tmp, ignore_errors=True)
     c = tmp / 'Contents'; mac, res = c / 'MacOS', c / 'Resources'; dm = res / 'dm'
     for d in (mac, dm / 'font'): d.mkdir(parents=True)

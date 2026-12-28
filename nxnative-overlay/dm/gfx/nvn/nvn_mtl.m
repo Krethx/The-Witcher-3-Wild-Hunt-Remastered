@@ -2640,8 +2640,9 @@ static void gp_report(int n, gp_lab *lab, uint64_t frame) {   // the frame's las
 }
 static void fbd_written(id t);   // DM_NVN_FB_DEPTH_RECT: a GPU write into texture t not bounded by depth snapshot rectangles
 static void fbd_pass_begin(MTL4RenderPassDescriptor *d, int main_pass);
+static id g_side_enc; static void side_end(void);
 static void tf_pass_end(void); static id<MTL4RenderCommandEncoder> g_tf_enc;   // the open transform feedback capture pass (nvn_feedback.inc): ended before any other encoder begins
-static inline id<MTL4RenderCommandEncoder> enc_r_begin_pass(MTL4RenderPassDescriptor *d) { if (g_tf_enc) tf_pass_end(); g_cm_enc++; cm_enc_mark(2); fbd_pass_begin(d, 1);   // the draw passes (rp_begin_ex); see barrier_game
+static inline id<MTL4RenderCommandEncoder> enc_r_begin_pass(MTL4RenderPassDescriptor *d) { if (g_tf_enc) tf_pass_end(); if (g_side_enc) side_end(); g_cm_enc++; cm_enc_mark(2); fbd_pass_begin(d, 1);   // the draw passes (rp_begin_ex); see barrier_game
     id<MTL4RenderCommandEncoder> e = [g_cb renderCommandEncoderWithDescriptor:d]; cm_enc_mark(0);
     uint32_t _full_mask = barrier_relax_prim() ? NVN_BARRIER_ORDER_INDIRECT_DATA_BIT : GAME_BARRIER_FULL;
     if (g_last_end_relaxed && !(g_game_barrier & _full_mask) && barrier_game()) { g_bar_skip++;   // ordered by the relaxed end barrier; the alias flush, when aliases exist, is a consumer barrier before this pass's fragments (see m4_end)
@@ -2655,7 +2656,7 @@ static inline void enc_r_end_pass(id e) {
     gp_end(e); [(id<MTL4CommandEncoder>)e barrierAfterStages:MTLStageVertex | MTLStageObject | MTLStageMesh | MTLStageFragment beforeQueueStages:MTLStageFragment | MTLStageDispatch | MTLStageBlit visibilityOptions:MTL4VisibilityOptionDevice];
     [e endEncoding]; g_last_end_relaxed = 1;
 }
-static inline id<MTL4RenderCommandEncoder> enc_r_begin(MTL4RenderPassDescriptor *d) { if (g_tf_enc) tf_pass_end(); g_cm_enc++; cm_enc_mark(2); fbd_pass_begin(d, 0); id<MTL4RenderCommandEncoder> e = [g_cb renderCommandEncoderWithDescriptor:d]; cm_enc_mark(0); [e barrierAfterQueueStages:MTLStageAll beforeStages:MTLStageAll visibilityOptions:resource_vis()]; [e setArgumentTable:g_vt atStages:MTLRenderStageVertex]; [e setArgumentTable:g_ft atStages:MTLRenderStageFragment]; gp_begin(e, 'R', d); return e; }
+static inline id<MTL4RenderCommandEncoder> enc_r_begin(MTL4RenderPassDescriptor *d) { if (g_tf_enc) tf_pass_end(); if (g_side_enc) side_end(); g_cm_enc++; cm_enc_mark(2); fbd_pass_begin(d, 0); id<MTL4RenderCommandEncoder> e = [g_cb renderCommandEncoderWithDescriptor:d]; cm_enc_mark(0); [e barrierAfterQueueStages:MTLStageAll beforeStages:MTLStageAll visibilityOptions:resource_vis()]; [e setArgumentTable:g_vt atStages:MTLRenderStageVertex]; [e setArgumentTable:g_ft atStages:MTLRenderStageFragment]; gp_begin(e, 'R', d); return e; }
 static inline void enc_r_end(id e) { m4_end(e); }
 static inline void enc_r_pso(__unsafe_unretained id<MTL4RenderCommandEncoder> e, __unsafe_unretained id<MTLRenderPipelineState> p) { [e setRenderPipelineState:p]; }   // the caller holds both: no retain and release a draw
 static inline void enc_r_dss(id<MTL4RenderCommandEncoder> e, id<MTLDepthStencilState> s) { [e setDepthStencilState:s]; }
@@ -2740,7 +2741,7 @@ static inline void enc_r_draw_indirect(id<MTL4RenderCommandEncoder> e, MTLPrimit
 static inline void enc_r_draw_indexed(id<MTL4RenderCommandEncoder> e, MTLPrimitiveType p, NSUInteger n, MTLIndexType t, uint64_t gpu, NSUInteger len, NSUInteger i, NSInteger bv, NSUInteger bi) { za_check(gpu, "index buffer", -1); g_cm_mdraws++; [e drawIndexedPrimitives:p indexCount:n indexType:t indexBuffer:gpu indexBufferLength:len instanceCount:i baseVertex:bv baseInstance:bi]; }
 static inline void enc_r_draw_indexed_indirect(id<MTL4RenderCommandEncoder> e, MTLPrimitiveType p, MTLIndexType t, uint64_t gpu, NSUInteger len, uint64_t ind) { za_check(gpu, "index buffer", -1); za_check(ind, "indexed indirect draw record", -1); g_cm_mdraws++; [e drawIndexedPrimitives:p indexType:t indexBuffer:gpu indexBufferLength:len indirectBuffer:ind]; }
 static void ubd_land_compute(void);
-static inline id<MTL4ComputeCommandEncoder> enc_c_begin(void) { if (g_tf_enc) tf_pass_end(); g_cm_enc++; ubd_land_compute(); cm_enc_mark(3); id<MTL4ComputeCommandEncoder> e = [g_cb computeCommandEncoder]; cm_enc_mark(1); [e barrierAfterQueueStages:MTLStageAll beforeStages:MTLStageAll visibilityOptions:resource_vis()]; [e setArgumentTable:g_ct]; gp_begin(e, 'C', nil); return e; }
+static inline id<MTL4ComputeCommandEncoder> enc_c_begin(void) { if (g_tf_enc) tf_pass_end(); if (g_side_enc) side_end(); g_cm_enc++; ubd_land_compute(); cm_enc_mark(3); id<MTL4ComputeCommandEncoder> e = [g_cb computeCommandEncoder]; cm_enc_mark(1); [e barrierAfterQueueStages:MTLStageAll beforeStages:MTLStageAll visibilityOptions:resource_vis()]; [e setArgumentTable:g_ct]; gp_begin(e, 'C', nil); return e; }
 static inline id<MTLComputeCommandEncoder> enc_c_begin_concurrent(id<MTLCommandBuffer> cb) { return [cb computeCommandEncoderWithDispatchType:MTLDispatchTypeConcurrent]; }
 static inline void enc_c_end(id e) { m4_end(e); }
 static inline void enc_c_pso(id e, id<MTLComputePipelineState> p) { [e setComputePipelineState:p]; }
@@ -2774,7 +2775,25 @@ static uint64_t g_blit_splits;   // copies / buffer updates / fills that ended a
 uint64_t mtl_blit_splits(void) { return g_blit_splits; }
 static int enc_open(void);
 static int g_blit_ct;   // the open copy encoder has the compute argument table set (dispatches share it, dispatch_enc)
-static id<MTL4ComputeCommandEncoder> blit_open(void) { if (g_tf_enc) tf_pass_end(); if (!g_blit) { g_blit = enc_b_begin(g_cb); [g_blit barrierAfterQueueStages:MTLStageAll beforeStages:MTLStageAll visibilityOptions:blit_vis()]; gp_begin(g_blit, 'C', nil); g_bw_n = g_br_n = g_dw_n = g_dr_n = 0; g_blit_ops = 0; g_blit_ct = 0; } return g_blit; }
+static void side_end(void) { id e = g_side_enc; g_side_enc = nil; if (e) m4_end(e); }
+static id<MTL4RenderCommandEncoder> side_render(void) {
+    side_end(); if (g_blit) { enc_b_end(g_blit); g_blit = nil; }
+    MTL4RenderPassDescriptor *rd = [MTL4RenderPassDescriptor new]; rd.renderTargetWidth = rd.renderTargetHeight = rd.defaultRasterSampleCount = 1;
+    id<MTL4RenderCommandEncoder> e = enc_r_begin(rd); g_side_enc = e; return e;
+}
+static id<MTL4ComputeCommandEncoder> side_compute(void) {
+    side_end(); if (g_blit) { enc_b_end(g_blit); g_blit = nil; }
+    id<MTL4ComputeCommandEncoder> e = enc_c_begin(); g_side_enc = e; return e;
+}
+static int capture_enc_lost(id cur, int tries) {
+    if (__builtin_expect(cur != nil, 1)) return 0;
+    static uint64_t n; if (n++ < 4 || n % 1000 == 0) MLOG("binding a capture's arguments ended its encoder (GPU wait or texture upgrade); encoded again (%llu so far)", (unsigned long long)n);
+    if (tries < 4) return 1;
+    static int once; if (!once++) MLOG("[RED] binding a capture's arguments ended its encoder too many times; draw skipped");
+    return 0;
+}
+static inline int side_lost(int tries) { return capture_enc_lost(g_side_enc, tries); }
+static id<MTL4ComputeCommandEncoder> blit_open(void) { if (g_tf_enc) tf_pass_end(); if (g_side_enc) side_end(); if (!g_blit) { g_blit = enc_b_begin(g_cb); [g_blit barrierAfterQueueStages:MTLStageAll beforeStages:MTLStageAll visibilityOptions:blit_vis()]; gp_begin(g_blit, 'C', nil); g_bw_n = g_br_n = g_dw_n = g_dr_n = 0; g_blit_ops = 0; g_blit_ct = 0; } return g_blit; }
 static void ubd_flush(void); static int g_nubd;   // the inline updates deferred (see mtl_sub_update)
 static int g_ubd_landing;
 static id<MTL4ComputeCommandEncoder> blit_raw(void) {
@@ -4423,7 +4442,7 @@ static void treg_res_check(void);
 // it counts, a segment's state list) seals before it: cb_commit seals again and finds nothing left to do
 static void b2b_flush(void);
 static void cb_seal(void) {
-    if (g_tf_enc) tf_pass_end();
+    if (g_tf_enc) tf_pass_end(); if (g_side_enc) side_end();
     if (g_blit) { enc_b_end(g_blit); g_blit = nil; }
     if (g_b2b_n) b2b_flush();
     up_flush();
@@ -4436,7 +4455,7 @@ static void cb_commit(DmCommitFB *o, int end) {   // end: the submission ends wi
     rec_commit(g_cb, o, end); g_cbgen++;
 }
 uint64_t mtl_sub_commit(void) {
-    if (g_tf_enc) tf_pass_end();   // the capture pass and the saves it holds (nvn_feedback.inc), before this submission's writes are counted
+    if (g_tf_enc) tf_pass_end(); if (g_side_enc) side_end();   // the capture pass and the saves it holds (nvn_feedback.inc), before this submission's writes are counted
     lc_land();   // clears still waiting (the command list ends with them)
     rp_flush(); ubd_land();
     g_ts_pend = -1;   // nothing after it: the last segment's end is the command buffer's own (rep_ticks)
@@ -4577,7 +4596,7 @@ static void mtl_finish_gpu_at(int site) {
 // A CPU read of GPU-written storage needs completion, not merely queue order. Shared by CPU texture uploads and indirect-count reads; GPU uploads stay asynchronous.
 static id<MTLSharedEvent> g_read_ev; static uint64_t g_read_v;
 static int gpu_read_wait(int site) {
-    if (g_tf_enc) tf_pass_end();
+    if (g_tf_enc) tf_pass_end(); if (g_side_enc) side_end();
     rp_end();
     if (g_nlc) { if (site == WS_DIAG) lc_land(); else lc_land_storage_backed(); }
     ubd_land(); cb_commit(nil, 0);
@@ -9076,7 +9095,7 @@ static void ua_prepare_shader(NvShader *sh, int st); static void ua_prepare_prog
 // for a reason other than SET_RT
 static int g_unb; static p_set_rt g_unb_rt; static uint64_t g_unb_n;
 static int unb_on(void) { static int v = -1; if (v < 0) { const char *e = getenv("DM_NVN_UNBIND_DEFER"); v = !(e && !strcmp(e, "0")); if (!v) MLOG("DM_NVN_UNBIND_DEFER=0: unbinding the targets ends the pass"); } return v; }
-static void rp_end_at(const char *fn, int line) { if (g_enc) { AP_B; geo_mesh_flush_pass(); PD("E %llu pass ends in %s:%d", g_stat_pass, fn, line);
+static void rp_end_at(const char *fn, int line) { if (__builtin_expect(g_side_enc != nil, 0)) side_end(); if (g_enc) { AP_B; geo_mesh_flush_pass(); PD("E %llu pass ends in %s:%d", g_stat_pass, fn, line);
     if (enc_label_on()) { static uint64_t lf = ~0ull, base; uint64_t f = atomic_load(&g_cur_frame); if (f != lf) { lf = f; base = g_stat_pass - 1; }   // Intra-frame serial: the same pass has the same name every frame, so the table can aggregate by name
         [(id)g_enc setLabel:[NSString stringWithFormat:@"p%02llu %dx%d %s d%d", (unsigned long long)(g_stat_pass - base), g_el_w, g_el_h, g_el_key[0] ? g_el_key : "-", g_el_draws]]; }
     sd_finish(); enc_r_end_pass(g_enc); g_gp_bw_l0 = g_bw_load; g_gp_bw_s0 = g_bw_store;   // the profile's per-pass ledger counts from the previous pass end, profiled or not
@@ -11347,7 +11366,7 @@ static void tb2_gone_drop_bufs(const void *const *bufs, int nb) {   // caller ho
     }
 }
 static int big_can_drain_now(void) {
-    return !g_enc && !g_tf_enc && (!g_cb || on_sub_thread());
+    return !g_enc && !g_tf_enc && !g_side_enc && (!g_cb || on_sub_thread());
 }
 // Drop every unpinned buffer-backed texture (TARGET_BUFFER / LINEAR) and its cached views whose backing MTLBuffer is in `old_bufs`, so replaced chunk buffers can deallocate instead of staying pinned.
 // When `gpu_drained` is 1 (GPU is idle after gpu_read_wait / mtl_finish_gpu), also removes those dropped textures from g_deferred and g_res immediately so the caller's res_commit reclaims them before allocating a whole-pool buffer.
@@ -20170,7 +20189,7 @@ static int ubo_read(int stage, int reg, int off, size_t n, void *out) {
     memcpy(out, (const void *)(uintptr_t)(u->addr + off), n);
     return 1;
 }
-static uint32_t ubo_handle(int stage, int reg, int off) { uint32_t h; ubo_read(stage, reg, off, 4, &h); return h; }
+static uint32_t ubo_handle(int stage, int reg, int off) { uint32_t h = 0; if (reg == 21) { const uint8_t *pb = S.push[stage == 5 ? 1 : 0]; if (off >= 0 && (size_t)off + 4 <= sizeof S.push[0]) memcpy(&h, pb + off, 4); return h; } ubo_read(stage, reg, off, 4, &h); return h; }
 // The handle a TEXU / SAMPU binding reads: a word, or two the shader ORs (handle type 1), which hold the texture and the sampler in either order. Unreal Engine 5.4's lighting shaders on the Switch 2 put the
 // shared sampler's word first, so its G-buffer textures read as ID 0 from the first word alone: the dummy, and a black scene
 // Handle type 2 shifts the raw sampler ID into the high bits before the OR.
@@ -28257,7 +28276,7 @@ static void mfx_order(id<MTL4CommandBuffer> cb, id<MTLTexture> src, MTLOrigin o,
     // The presents' command buffers (on g_pq4 with DM_PRESENT_QUEUE) use the second half. The first half's other writers (g_q4's MetalFX work, the temporal MetalFX queue
     // of dlss_queue_encode, present_offscreen_m4 on g_q4) can overlap; each copies the same unchanged word, as nothing writes the word a copy reads
     NSUInteger at = 0; for (int i = 0; i < 3; i++) if (cb == g_present_cb[i]) at = 16;
-    if (cb == g_cb && g_tf_enc) tf_pass_end();   // no other encoder may be open on the replay's command buffer
+    if (cb == g_cb && g_tf_enc) tf_pass_end(); if (cb == g_cb && g_side_enc) side_end();   // no other encoder may be open on the replay's command buffer
     id<MTL4ComputeCommandEncoder> ce = [cb computeCommandEncoder];
     [ce barrierAfterQueueStages:MTLStageAll beforeStages:MTLStageBlit visibilityOptions:resource_vis()];
     if (dst) fbd_written(dst);
@@ -28454,11 +28473,28 @@ static void dlss_eval(const p_dlss *c) {
             if (bias) { sc.reactiveMaskContentOffsetX = (NSUInteger)a.base[DLSS_BIAS][0]; sc.reactiveMaskContentOffsetY = (NSUInteger)a.base[DLSS_BIAS][1]; }
             sc.outputOffsetX = (NSUInteger)a.base[DLSS_OUTPUT][0]; sc.outputOffsetY = (NSUInteger)a.base[DLSS_OUTPUT][1];
         }
-        sc.motionVectorScaleX = a.mv[0]; sc.motionVectorScaleY = a.mv[1];
-        sc.jitterOffsetX = a.jitter[0]; sc.jitterOffsetY = a.jitter[1];
+        static int dlss_fj = -1, dlss_fmv = -1, dlss_log = -1, dlss_log_n = 0;
+        if (dlss_fj < 0) {
+            const char *e1 = getenv("DM_DLSS_FLIP_JITTER"); dlss_fj = e1 ? atoi(e1) : 0;
+            const char *e2 = getenv("DM_DLSS_FLIP_MV"); dlss_fmv = e2 ? atoi(e2) : 0;
+            const char *e3 = getenv("DM_DLSS_LOG"); dlss_log = e3 ? atoi(e3) : 0;
+            if (dlss_fj || dlss_fmv || dlss_log) MLOG("DLSS diag: flip_jitter=%d flip_mv=%d log=%d", dlss_fj, dlss_fmv, dlss_log);
+        }
+        float mvx = (dlss_fmv & 1) ? -a.mv[0] : a.mv[0];
+        float mvy = (dlss_fmv & 2) ? -a.mv[1] : a.mv[1];
+        float jx = (dlss_fj & 1) ? -a.jitter[0] : a.jitter[0];
+        float jy = (dlss_fj & 2) ? -a.jitter[1] : a.jitter[1];
+        sc.motionVectorScaleX = mvx; sc.motionVectorScaleY = mvy;
+        sc.jitterOffsetX = jx; sc.jitterOffsetY = jy;
         sc.preExposure = a.pre_exposure;
         sc.depthReversed = (a.flags & DLSS_F_DEPTH_INVERTED) != 0;
         sc.reset = reset;
+        if (dlss_log && dlss_log_n < 20) {
+            dlss_log_n++;
+            MLOG("DLSS eval #%d: %lux%lu->%lux%lu mv=(%.4f,%.4f) jitter=(%.4f,%.4f) preExp=%.3f flags=%#x depthRev=%d reset=%d",
+                 dlss_log_n, (unsigned long)iw, (unsigned long)ih, (unsigned long)out.width, (unsigned long)out.height,
+                 mvx, mvy, jx, jy, a.pre_exposure, a.flags, (int)sc.depthReversed, (int)reset);
+        }
         [sc encodeToCommandBuffer:cb];
         if (keep_alpha) {
             MTL4RenderPassDescriptor *rp = [MTL4RenderPassDescriptor new];
@@ -28716,7 +28752,7 @@ static void sub_cut_(int force) {
     if (can_hold && (!rec_on() || !rx_merge_on()) && rx_inflight() >= (uint64_t)lim) {
         if (ts_on()) { ts_boundary(); g_seg++; }
         g_cut_draw0 = g_stat_draw; return; }
-    if (g_tf_enc) tf_pass_end();
+    if (g_tf_enc) tf_pass_end(); if (g_side_enc) side_end();
     if (g_blit) { enc_b_end(g_blit); g_blit = nil; }
     if (ts_on()) ts_boundary();
     if (g_cut_copy) g_copy_cuts++;

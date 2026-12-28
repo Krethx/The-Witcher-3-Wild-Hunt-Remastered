@@ -690,8 +690,19 @@ RULES = []   # MSL rewrite rules attached by shader name (function, applicabilit
 # dmsh_side.py is in it: dmsh_entry's fs_uint writes main0's shared body (shared_body).
 # dmsh_fetch.py is not, but for screen_varyings (raster_facts), nor are the other side libraries' modules: they are made again from the restored MSL on every build (ps_libraries;
 # test_dmsh_code_fp.py checks this list).
-CODE_FP = hashlib.sha256(source_without_rule_bodies() + b''.join(b'\0' + dmsh_chain.code_form(open(m.__file__, 'r').read()) for m in (dmsh_chain, dmsh_geometry, dmsh_tess, dmsh_atomic, dmsh_wide, dmsh_meshstage, dmsh_rewrite, dmsh_reflect, dmsh_entry, dmsh_ampere, dmsh_side, dmsh_rt, dmsh_rt_build, dmsh_rt_compile, dmsh_metalwa, abi) + ((ios_metal,) if IOSOUT else ()))
-                         + b'\0' + inspect.getsource(dmsh_fetch.screen_varyings).encode()
+def _mod_code_fp(m):
+    f = getattr(m, '__file__', None)
+    if not f: return b''
+    if f.endswith('.py'):
+        return dmsh_chain.code_form(open(f, 'r', encoding='utf-8').read())
+    return open(f, 'rb').read()
+
+def _fetch_fp():
+    try: return inspect.getsource(dmsh_fetch.screen_varyings).encode()
+    except (OSError, TypeError): return _mod_code_fp(dmsh_fetch)
+
+CODE_FP = hashlib.sha256(source_without_rule_bodies() + b''.join(b'\0' + _mod_code_fp(m) for m in (dmsh_chain, dmsh_geometry, dmsh_tess, dmsh_atomic, dmsh_wide, dmsh_meshstage, dmsh_rewrite, dmsh_reflect, dmsh_entry, dmsh_ampere, dmsh_side, dmsh_rt, dmsh_rt_build, dmsh_rt_compile, dmsh_metalwa, abi) + ((ios_metal,) if IOSOUT else ()))
+                         + b'\0' + _fetch_fp()
                          + b'\0abi\0' + repr(sorted(abi.VALUES.items())).encode()).hexdigest()
 TOOL_FP = tool_fingerprint().encode()
 
@@ -965,6 +976,9 @@ def finish(key, w, j, c1):
     except ValueError as e: return 'pool rewrite failed', str(e)[:160], None
     src = dmsh_wide.wide_loads(src)   # storage words the translator split, read whole again (see dmsh_wide.py)
     res = json.load(open(os.path.join(w, key + '.res.json')))
+    src, cb_fixed = dmsh_rewrite.bounded_uniform_reads(src)
+    for b in res['cbufs']:
+        if b['slot'] in cb_fixed: b['fixed'] = max(b['fixed'], cb_fixed[b['slot']])
     # The MSL s<n> number indexes the buffers in binding order, as in dmsh_reflect.reflect. The raw pool table is host data.
     read_only = {i for i, b in enumerate(sorted(res['sbufs'], key=lambda b: b['binding']))
                  if not b['flags'] & 1 and b['cb_slot'] != abi.GMEM_MAP_CB_SLOT}   # BufferUsageFlags.Write (includes atomics)

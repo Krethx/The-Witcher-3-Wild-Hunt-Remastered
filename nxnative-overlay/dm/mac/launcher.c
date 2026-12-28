@@ -343,7 +343,7 @@ int main(int argc, char **argv) {
     sigaction(SIGTERM, &sa, NULL); sigaction(SIGINT, &sa, NULL); sigaction(SIGHUP, &sa, NULL);
     char *host_argv[] = {host, dm, NULL};
     /* DM_METAL_HUD -> MTL_HUD_ENABLED before spawn */
-    { const char *h = getenv("DM_METAL_HUD"); const char *adv = getenv("DM_METAL_HUD_ADV"); if (h && atoi(h)) { setenv("MTL_HUD_ENABLED", "1", 1); setenv("MTL_HUD_HIDE_METALFX_METRICS", "1", 1); if (adv && atoi(adv)) { setenv("MTL_HUD_ELEMENTS", "device,layersize,layerscale,memory,thermal,fps,fpsgraph,framenumber,gputime,presentdelay,frameinterval,frameintervalgraph,frameintervalhistogram,metalcpu,gputimeline,shaders,disk,toplabeledcommandbuffers,toplabeledencoders", 1); } else { unsetenv("MTL_HUD_ELEMENTS"); } } else { setenv("MTL_HUD_ENABLED", "0", 1); unsetenv("MTL_HUD_ELEMENTS"); } }
+    { const char *h = getenv("DM_METAL_HUD"); const char *adv = getenv("DM_METAL_HUD_ADV"); if (h && atoi(h)) { setenv("MTL_HUD_ENABLED", "1", 1); const char *mfx = getenv("DM_METAL_HUD_MFX"); setenv("MTL_HUD_HIDE_METALFX_METRICS", (mfx && atoi(mfx)) ? "0" : "1", 1); if (adv && atoi(adv)) { setenv("MTL_HUD_ELEMENTS", "device,layersize,layerscale,memory,thermal,fps,fpsgraph,framenumber,gputime,presentdelay,frameinterval,frameintervalgraph,frameintervalhistogram,metalcpu,gputimeline,shaders,disk,toplabeledcommandbuffers,toplabeledencoders", 1); } else { unsetenv("MTL_HUD_ELEMENTS"); } } else { setenv("MTL_HUD_ENABLED", "0", 1); unsetenv("MTL_HUD_ELEMENTS"); } }
     int err = posix_spawn(&g_child, host, NULL, NULL, host_argv, environ);
     if (err) { fprintf(stderr, "[RED] launcher: cannot start %s: %s\n", host, strerror(err)); boot_failed(id); return 1; }
     int status;
