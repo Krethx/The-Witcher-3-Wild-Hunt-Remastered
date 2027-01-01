@@ -44,7 +44,7 @@ The installer bundles its own Python, `capstone`, and `zstd` runtimes, so only A
 ### Quick Usage
 1. Download the latest `.dmg` from **GitHub Releases** and launch the Installer app.
 2. Click **Check Requirements** to confirm the Apple Xcode / Metal Toolchain is detected.
-3. Select your legally obtained **`.nup` container file** directly or an **extracted Game Folder** (`base/` / `exefs/` & `romfs/`), choose your desired **Output Folder**, then pick your **Profile Mode** and **Action**.
+3. Select your legally obtained **`.nup` container file** directly or an **extracted Game Folder** (`base/` / `exefs/` & `romfs/`), choose your desired **Output Folder**, then pick your **Action**.
 4. Click **Install / Build** to generate the native macOS `.app` bundle completely offline.
 
 ## Development Challenges

@@ -561,7 +561,7 @@
    "env": "DM_METAL_HUD_ADV",
    "kind": "toggle",
    "section": "Performance",
-   "label": "Advanced Performance HUD",
+   "label": "Extended Performance HUD",
    "note": "Off: native macOS HUD (with Game Mode status). On: full Metal developer telemetry.",
    "default": "0",
    "needs": "DM_METAL_HUD=1",
