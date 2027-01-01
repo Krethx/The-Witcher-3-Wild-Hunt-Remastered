@@ -30,7 +30,6 @@ For users who prefer not to assemble the overlay manually from source, a standal
 ### Key Features
 * **100% Self-Contained & Offline:** Bundles its own `arm64` runtime (`Python 3.14.11`, `capstone 5.0.7`, and `zstd`) with zero external dependencies — **no Homebrew, no internet connection, and no administrator password required**.
 * **Automatic Prerequisite Verification:** Built-in **Check Requirements** verifies Apple Silicon (`arm64`), bundled runtimes, and the **Apple Xcode / Metal Toolchain** before starting a build.
-* **Selectable Performance Profiles:** Choose directly between **Universal Mac Default + Unlocked GUI (Any Apple Silicon Mac)** and **Optimized 60 FPS + Unlocked GUI (M4 Pro tuned, Aniso 16x)**.
 * **Flexible Build Actions:** Supports full unpack & repackage (**Force Full Rebuild**) as well as fast profile/mode updates, with live progress tracking, build logs, and an **Open Output Folder** shortcut.
 
 ### Prerequisites (Apple Xcode & Metal Toolchain)
@@ -71,4 +70,4 @@ Work-in-progress test captures (`DevBeta` series) recorded throughout the bring-
 2. Copy the overlay into your `nxnative` directory: `cp -R nxnative-overlay/dm/* /path/to/nxnative/dm/`
 3. Build `dmhost` and package your own legal game dump (`040012F028BC2000`) using `nxnative`'s workflow.
 4. Copy `profiles/env.txt` (M4 Pro 60 FPS) or `profiles/env.default.txt` (Universal Apple Silicon default) to `~/Library/Application Support/nxnative/040012F028BC2000/env.txt`.
-5. Register both `.app` and `Contents/Helpers/dmhost.app` with `lsregister -f` (both user and `sudo`) for native macOS Game Mode.
+5. Register the `.app` with `lsregister -f` (both user and `sudo`) for native macOS Game Mode.
